@@ -218,7 +218,7 @@ export default function App() {
           <section id="beranda" className="hero-section">
             <div className="container hero-layout reveal-block">
               <p className="hero-role">
-                [PERAN / <span data-baby-perch="0">S</span>PESIALISASI] Web &amp; 3D Interactive Developer
+                Web &amp; 3D <span data-baby-perch="0">I</span>nteractive Developer
               </p>
               <h1 className="hero-title">
                 <span data-baby-perch="0">M</span>embangun <span data-baby-perch="0">p</span>engalaman web{' '}
@@ -226,8 +226,8 @@ export default function App() {
                 <span data-baby-perch="0">d</span>an teruku<span data-perch="0">r</span>.
               </h1>
               <p className="hero-lead">
-                [BIO SINGKAT] Saya Mutiara Dewanda. Portofolio ini menampilkan eksplorasi antarmuka
-                web, grafika 3D real-time, dan transisi halaman yang responsif di desktop maupun
+                Saya Mutiara Dewanda. Portofolio ini menampilkan karya pengembangan aplikasi web,
+                eksplorasi grafika 3D real-time, dan antarmuka yang responsif di desktop maupun
                 perangkat seluler.
               </p>
               <div className="hero-actions">
@@ -310,9 +310,9 @@ export default function App() {
                   <span data-perch="2">a</span>
                 </h2>
                 <p className="about-copy">
-                  [RINGKASAN PROFIL] Tempatkan latar belakang pendidikan, fokus teknis, serta jenis
-                  kolaborasi yang sedang dicari di bagian ini. Setiap elemen 3D pada halaman ini
-                  mengikuti posisi gulir dan arah pointer secara real-time.
+                  Berfokus pada pengembangan aplikasi web modern yang memadukan struktur antarmuka
+                  yang rapi dengan interaksi visual yang halus. Setiap karya dirancang agar nyaman
+                  digunakan sekaligus mudah diakses di berbagai perangkat.
                 </p>
               </div>
 
