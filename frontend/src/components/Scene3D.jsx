@@ -816,6 +816,159 @@ function NightAtmosphere({ scrollProgressRef, activePageRef, motionEnabled }) {
   );
 }
 
+function createPetalGeometry() {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(0.32, 0.35, 0.42, 0.95, 0.0, 1.38);
+  shape.bezierCurveTo(-0.42, 0.95, -0.32, 0.35, 0, 0);
+
+  const geo = new THREE.ShapeGeometry(shape, 20);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i += 1) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    // Gentle cup curvature so each petal catches 3D depth
+    const cup = (x * x) * 0.42 - Math.sin((y / 1.38) * Math.PI) * 0.12;
+    pos.setZ(i, cup);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const petalVertexShader = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vNormal;
+  varying vec3 vViewPosition;
+  varying float vHeight;
+
+  void main() {
+    vUv = uv;
+    vHeight = clamp(position.y / 1.38, 0.0, 1.0);
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    vViewPosition = -mvPosition.xyz;
+    vNormal = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const petalFragmentShader = /* glsl */ `
+  uniform float uOpacity;
+  varying vec3 vNormal;
+  varying vec3 vViewPosition;
+  varying float vHeight;
+
+  void main() {
+    vec3 normal = normalize(vNormal);
+    vec3 viewDir = normalize(vViewPosition);
+    float fresnel = pow(1.0 - abs(dot(normal, viewDir)), 2.1);
+
+    vec3 baseCol = vec3(0.03, 0.07, 0.14);
+    vec3 midCol = vec3(0.08, 0.22, 0.42);
+    vec3 rimCol = vec3(0.42, 0.78, 0.98);
+
+    vec3 col = mix(baseCol, midCol, vHeight * 0.85);
+    col += rimCol * fresnel * 0.55;
+
+    float alpha = (0.35 + vHeight * 0.4 + fresnel * 0.25) * uOpacity;
+    gl_FragColor = vec4(col, clamp(alpha, 0.1, 0.72));
+  }
+`;
+
+function BotanicalHorizon({ scrollProgressRef, motionEnabled }) {
+  const groupRef = useRef(null);
+  const petalGeo = useMemo(() => createPetalGeometry(), []);
+
+  const blossoms = useMemo(
+    () => [
+      { x: -3.2, y: -2.55, z: -1.3, scale: 0.95, petals: 6, rotY: 0.2, opacity: 0.55 },
+      { x: -1.45, y: -2.75, z: -0.7, scale: 1.15, petals: 7, rotY: -0.3, opacity: 0.68 },
+      { x: 0.35, y: -2.85, z: -1.1, scale: 1.25, petals: 7, rotY: 0.1, opacity: 0.62 },
+      { x: 2.15, y: -2.65, z: -0.8, scale: 1.05, petals: 6, rotY: -0.2, opacity: 0.65 },
+      { x: 3.55, y: -2.5, z: -1.4, scale: 0.9, petals: 6, rotY: 0.4, opacity: 0.5 },
+    ],
+    []
+  );
+
+  useFrame((state, delta) => {
+    const group = groupRef.current;
+    if (!group) return;
+
+    const dt = Math.min(delta, 0.05);
+    const scroll = scrollProgressRef.current;
+    // Slide down smoothly as user scrolls past the Hero, then rise gently near footer
+    const targetY = -scroll * 2.2 + Math.max(0, scroll - 0.75) * 1.6;
+    group.position.y = THREE.MathUtils.lerp(group.position.y, targetY, dt * 2.4);
+
+    if (motionEnabled) {
+      const t = state.clock.elapsedTime;
+      group.rotation.z = Math.sin(t * 0.25) * 0.015;
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      {blossoms.map((b, bIdx) => (
+        <group
+          key={`blossom-${bIdx}`}
+          position={[b.x, b.y, b.z]}
+          rotation={[0.55, b.rotY, 0]}
+          scale={b.scale}
+        >
+          {Array.from({ length: b.petals }, (_, pIdx) => {
+            const angle = (pIdx / b.petals) * Math.PI * 2;
+            return (
+              <mesh
+                key={`petal-${bIdx}-${pIdx}`}
+                geometry={petalGeo}
+                rotation={[-0.78, angle, 0]}
+              >
+                <shaderMaterial
+                  vertexShader={petalVertexShader}
+                  fragmentShader={petalFragmentShader}
+                  uniforms={{ uOpacity: { value: b.opacity } }}
+                  side={THREE.DoubleSide}
+                  transparent
+                  depthWrite={false}
+                />
+              </mesh>
+            );
+          })}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+const CAMERA_PAGE_TARGETS = [
+  { pos: [0, -0.15, 7.0], look: [0, 0, 0] },
+  { pos: [0.45, -0.25, 6.25], look: [0.15, -0.1, 0] },
+  { pos: [-0.4, -0.1, 6.55], look: [-0.12, 0.05, 0] },
+  { pos: [0.2, -0.2, 6.0], look: [0.08, -0.05, 0] },
+];
+
+function CameraRig({ activePageRef, motionEnabled }) {
+  const lookTarget = useRef(new THREE.Vector3(0, 0, 0));
+
+  useFrame((state, delta) => {
+    if (!motionEnabled) return;
+    const dt = Math.min(delta, 0.05);
+    const pageIdx = Math.min(CAMERA_PAGE_TARGETS.length - 1, Math.max(0, activePageRef.current));
+    const target = CAMERA_PAGE_TARGETS[pageIdx];
+
+    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, target.pos[0], dt * 1.6);
+    state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, target.pos[1], dt * 1.6);
+    state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, target.pos[2], dt * 1.6);
+
+    lookTarget.current.x = THREE.MathUtils.lerp(lookTarget.current.x, target.look[0], dt * 1.6);
+    lookTarget.current.y = THREE.MathUtils.lerp(lookTarget.current.y, target.look[1], dt * 1.6);
+    lookTarget.current.z = THREE.MathUtils.lerp(lookTarget.current.z, target.look[2], dt * 1.6);
+
+    state.camera.lookAt(lookTarget.current);
+  });
+
+  return null;
+}
+
 export default function Scene3D({ scrollProgressRef, activePageRef, motionEnabled }) {
   return (
     <div className="canvas-backdrop" aria-hidden="true">
@@ -826,11 +979,13 @@ export default function Scene3D({ scrollProgressRef, activePageRef, motionEnable
       >
         <ambientLight intensity={0.45} />
         <directionalLight position={[0, 6, 4]} intensity={1.35} color="#BAE6FD" />
+        <CameraRig activePageRef={activePageRef} motionEnabled={motionEnabled} />
         <NightAtmosphere
           scrollProgressRef={scrollProgressRef}
           activePageRef={activePageRef}
           motionEnabled={motionEnabled}
         />
+        <BotanicalHorizon scrollProgressRef={scrollProgressRef} motionEnabled={motionEnabled} />
         <ButterflySwarmScene
           scrollProgressRef={scrollProgressRef}
           activePageRef={activePageRef}

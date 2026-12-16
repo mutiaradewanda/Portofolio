@@ -28,6 +28,66 @@ function useScrollReveal(enabled) {
   }, [enabled]);
 }
 
+function TiltProjectCard({ project, isFeatured, motionEnabled, onOpen }) {
+  const cardRef = useRef(null);
+
+  const handlePointerMove = (event) => {
+    if (!motionEnabled || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+    const rotY = (px - 0.5) * 9;
+    const rotX = (0.5 - py) * 9;
+
+    cardRef.current.style.setProperty('--rx', `${rotX.toFixed(2)}deg`);
+    cardRef.current.style.setProperty('--ry', `${rotY.toFixed(2)}deg`);
+    cardRef.current.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    cardRef.current.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+  };
+
+  const handlePointerLeave = () => {
+    if (!cardRef.current) return;
+    cardRef.current.style.setProperty('--rx', '0deg');
+    cardRef.current.style.setProperty('--ry', '0deg');
+  };
+
+  return (
+    <article
+      ref={cardRef}
+      className={`project-item reveal-block ${isFeatured ? 'is-featured' : ''}`}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
+      <div className="project-main">
+        <div className="project-meta-row">
+          <span className="project-code" data-baby-perch="1">
+            {project.code}
+          </span>
+          <span>
+            {project.category} / {project.year}
+          </span>
+        </div>
+        <h3 className="project-title">{project.title}</h3>
+        <p className="project-summary">{project.summary}</p>
+      </div>
+
+      <div className="project-footer">
+        <ul className="tag-list">
+          {project.stack.map((tech) => (
+            <li key={tech} className="tag-item">
+              {tech}
+            </li>
+          ))}
+        </ul>
+
+        <button type="button" className="btn-secondary" onClick={() => onOpen(project)}>
+          Buka Detail
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export default function App() {
   const [motionEnabled] = useState(() => {
     if (typeof window === 'undefined') return true;
@@ -257,43 +317,13 @@ export default function App() {
 
               <div className="projects-stack">
                 {PROJECTS.map((project, index) => (
-                    <article
-                      key={project.id}
-                      className={`project-item reveal-block ${
-                        project.featured && index === 0 ? 'is-featured' : ''
-                      }`}
-                    >
-                      <div className="project-main">
-                        <div className="project-meta-row">
-                          <span className="project-code" data-baby-perch="1">
-                            {project.code}
-                          </span>
-                          <span>
-                            {project.category} / {project.year}
-                          </span>
-                        </div>
-                        <h3 className="project-title">{project.title}</h3>
-                        <p className="project-summary">{project.summary}</p>
-                      </div>
-
-                      <div className="project-footer">
-                        <ul className="tag-list">
-                          {project.stack.map((tech) => (
-                            <li key={tech} className="tag-item">
-                              {tech}
-                            </li>
-                          ))}
-                        </ul>
-
-                        <button
-                          type="button"
-                          className="btn-secondary"
-                          onClick={() => setSelectedProject(project)}
-                        >
-                          Buka Detail
-                        </button>
-                      </div>
-                    </article>
+                  <TiltProjectCard
+                    key={project.id}
+                    project={project}
+                    isFeatured={project.featured && index === 0}
+                    motionEnabled={motionEnabled}
+                    onOpen={setSelectedProject}
+                  />
                 ))}
               </div>
             </div>

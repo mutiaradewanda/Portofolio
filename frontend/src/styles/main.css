@@ -339,10 +339,17 @@ textarea:disabled {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.5rem;
+  perspective: 1100px;
 }
 
 .project-item {
-  background-color: rgba(11, 16, 24, 0.88);
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(11, 16, 24, 0.84);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   padding: clamp(1.4rem, 3vw, 2.25rem);
@@ -350,12 +357,38 @@ textarea:disabled {
   flex-direction: column;
   justify-content: space-between;
   gap: 1.25rem;
-  transition: border-color 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: border-color 0.3s var(--ease-smooth), transform 0.28s var(--ease-smooth);
+}
+
+.project-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(56, 189, 248, 0.14),
+    transparent 65%
+  );
+  transition: opacity 0.35s var(--ease-smooth);
 }
 
 .project-item:hover {
   border-color: var(--accent);
-  transform: translateY(-2px);
+}
+
+.project-item:hover::before {
+  opacity: 1;
+}
+
+.project-main,
+.project-footer {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(16px);
 }
 
 .project-meta-row {
