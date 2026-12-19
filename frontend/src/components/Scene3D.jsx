@@ -816,21 +816,31 @@ function NightAtmosphere({ scrollProgressRef, activePageRef, motionEnabled }) {
   );
 }
 
-function createPetalGeometry() {
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.32, 0.35, 0.42, 0.95, 0.0, 1.38);
-  shape.bezierCurveTo(-0.42, 0.95, -0.32, 0.35, 0, 0);
-
-  const geo = new THREE.ShapeGeometry(shape, 20);
+function createHDPetalGeometry() {
+  // High-resolution parametric 3D petal mesh (24 x 32 segments) for HD curves & veins
+  const geo = new THREE.PlaneGeometry(1, 1.38, 24, 32);
   const pos = geo.attributes.position;
+
   for (let i = 0; i < pos.count; i += 1) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    // Gentle cup curvature so each petal catches 3D depth
-    const cup = (x * x) * 0.42 - Math.sin((y / 1.38) * Math.PI) * 0.12;
-    pos.setZ(i, cup);
+    const rawX = pos.getX(i); // -0.5 .. 0.5
+    const rawY = pos.getY(i); // -0.69 .. 0.69
+    const v = (rawY + 0.69) / 1.38; // 0 (base) .. 1 (tip)
+    const u = rawX * 2.0; // -1 .. 1
+
+    // Sculpted lotus/peony petal silhouette
+    const widthProfile = Math.pow(Math.sin(v * Math.PI), 0.68) * (0.58 - v * 0.1);
+    const x = u * widthProfile;
+    const y = v * 1.38;
+
+    // 3D cupping + delicate outward tip curl + fine longitudinal petal veins
+    const cup = (u * u) * 0.24 * Math.sin(v * Math.PI);
+    const tipCurl = -Math.pow(Math.max(0, v - 0.62) / 0.38, 2.0) * 0.26;
+    const veins = Math.cos(u * Math.PI * 7.0) * 0.008 * Math.sin(v * Math.PI);
+    const arch = Math.sin(v * Math.PI) * 0.14;
+
+    pos.setXYZ(i, x, y, cup + tipCurl + veins + arch);
   }
+
   geo.computeVertexNormals();
   return geo;
 }
@@ -853,6 +863,8 @@ const petalVertexShader = /* glsl */ `
 
 const petalFragmentShader = /* glsl */ `
   uniform float uOpacity;
+  uniform float uTime;
+  varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vViewPosition;
   varying float vHeight;
@@ -860,31 +872,219 @@ const petalFragmentShader = /* glsl */ `
   void main() {
     vec3 normal = normalize(vNormal);
     vec3 viewDir = normalize(vViewPosition);
-    float fresnel = pow(1.0 - abs(dot(normal, viewDir)), 2.1);
+    float fresnel = pow(1.0 - abs(dot(normal, viewDir)), 1.9);
 
-    vec3 baseCol = vec3(0.03, 0.07, 0.14);
-    vec3 midCol = vec3(0.08, 0.22, 0.42);
-    vec3 rimCol = vec3(0.42, 0.78, 0.98);
+    // Subtle studio moonlight shading across the 3D petal curvature
+    vec3 keyDir = normalize(vec3(0.35, 0.85, 0.5));
+    float diffuse = max(dot(normal, keyDir), 0.0);
 
-    vec3 col = mix(baseCol, midCol, vHeight * 0.85);
-    col += rimCol * fresnel * 0.55;
+    // Delicate longitudinal silk veins
+    float vein = 0.5 + 0.5 * cos((vUv.x - 0.5) * 44.0);
+    float veinGlow = smoothstep(0.75, 1.0, vein) * (0.25 + 0.55 * vHeight);
 
-    float alpha = (0.35 + vHeight * 0.4 + fresnel * 0.25) * uOpacity;
-    gl_FragColor = vec4(col, clamp(alpha, 0.1, 0.72));
+    float pulse = 0.94 + 0.06 * sin(uTime * 1.4);
+
+    vec3 deepRoot = vec3(0.025, 0.06, 0.13);
+    vec3 sapphireMid = vec3(0.08, 0.26, 0.52);
+    vec3 iceTip = vec3(0.42, 0.78, 0.98);
+    vec3 rimGlow = vec3(0.78, 0.94, 1.0);
+
+    vec3 col = mix(deepRoot, sapphireMid, smoothstep(0.05, 0.65, vHeight) + diffuse * 0.28);
+    col = mix(col, iceTip, smoothstep(0.58, 1.0, vHeight) * 0.58 + veinGlow * 0.22);
+    col += rimGlow * fresnel * 0.52;
+    col *= pulse;
+
+    float alpha = (0.48 + vHeight * 0.34 + fresnel * 0.22) * uOpacity;
+    gl_FragColor = vec4(col, clamp(alpha, 0.18, 0.86));
   }
 `;
 
+function BloomingFlower({ config, petalGeo, scrollProgressRef, motionEnabled }) {
+  const flowerRef = useRef(null);
+  const innerRefs = useRef([]);
+  const midRefs = useRef([]);
+  const outerRefs = useRef([]);
+
+  const petalMatUniforms = useMemo(
+    () => ({
+      uOpacity: { value: config.opacity },
+      uTime: { value: config.phase },
+    }),
+    [config.opacity, config.phase]
+  );
+
+  const stamens = useMemo(
+    () =>
+      Array.from({ length: 10 }, (_, idx) => {
+        const angle = (idx / 10) * Math.PI * 2;
+        return {
+          angle,
+          tilt: 0.26 + (idx % 3) * 0.08,
+          height: 0.28 + (idx % 2) * 0.08,
+        };
+      }),
+    []
+  );
+
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const t = state.clock.elapsedTime + config.phase;
+    const scroll = scrollProgressRef.current;
+
+    if (motionEnabled) {
+      petalMatUniforms.uTime.value = t;
+    }
+
+    // Smoothly bloom from graceful half-open bud to lush full bloom as user scrolls & breathes
+    const targetBloom = THREE.MathUtils.clamp(
+      0.52 + Math.sin(scroll * Math.PI * 0.85) * 0.42 + (motionEnabled ? Math.sin(t * 0.48) * 0.08 : 0),
+      0.35,
+      1.05
+    );
+
+    innerRefs.current.forEach((mesh) => {
+      if (!mesh) return;
+      const targetTilt = THREE.MathUtils.lerp(-0.22, -0.52, targetBloom);
+      mesh.rotation.x = THREE.MathUtils.lerp(mesh.rotation.x, targetTilt, dt * 2.2);
+    });
+
+    midRefs.current.forEach((mesh) => {
+      if (!mesh) return;
+      const targetTilt = THREE.MathUtils.lerp(-0.48, -0.92, targetBloom);
+      mesh.rotation.x = THREE.MathUtils.lerp(mesh.rotation.x, targetTilt, dt * 2.2);
+    });
+
+    outerRefs.current.forEach((mesh) => {
+      if (!mesh) return;
+      const targetTilt = THREE.MathUtils.lerp(-0.75, -1.24, targetBloom);
+      mesh.rotation.x = THREE.MathUtils.lerp(mesh.rotation.x, targetTilt, dt * 2.2);
+    });
+
+    if (flowerRef.current && motionEnabled) {
+      flowerRef.current.rotation.z = Math.sin(t * 0.35) * 0.04;
+      flowerRef.current.rotation.y = config.rotY + Math.sin(t * 0.22) * 0.08;
+    }
+  });
+
+  const innerCount = 5;
+  const midCount = 7;
+  const outerCount = 9;
+
+  return (
+    <group
+      ref={flowerRef}
+      position={[config.x, config.y, config.z]}
+      rotation={[0.52, config.rotY, 0]}
+      scale={config.scale}
+    >
+      {/* Luminous Flower Core & Stamen Filaments */}
+      <mesh position={[0, 0.08, 0]}>
+        <sphereGeometry args={[0.14, 20, 20]} />
+        <meshStandardMaterial
+          color="#BAE6FD"
+          emissive="#38BDF8"
+          emissiveIntensity={0.85}
+          roughness={0.3}
+        />
+      </mesh>
+
+      {stamens.map((s, idx) => (
+        <group key={`stamen-${idx}`} rotation={[0, s.angle, 0]}>
+          <group rotation={[s.tilt, 0, 0]}>
+            <mesh position={[0, s.height * 0.5, 0]}>
+              <cylinderGeometry args={[0.006, 0.01, s.height, 8]} />
+              <meshBasicMaterial color="#7DD3FC" transparent opacity={0.75} />
+            </mesh>
+            <mesh position={[0, s.height, 0]}>
+              <sphereGeometry args={[0.024, 10, 10]} />
+              <meshBasicMaterial color="#E0F2FE" />
+            </mesh>
+          </group>
+        </group>
+      ))}
+
+      {/* Inner Cupped Petals */}
+      {Array.from({ length: innerCount }, (_, i) => (
+        <group key={`inner-${i}`} rotation={[0, (i / innerCount) * Math.PI * 2, 0]}>
+          <mesh
+            ref={(el) => {
+              innerRefs.current[i] = el;
+            }}
+            geometry={petalGeo}
+            rotation={[-0.36, 0, 0]}
+            scale={[0.68, 0.68, 0.68]}
+          >
+            <shaderMaterial
+              vertexShader={petalVertexShader}
+              fragmentShader={petalFragmentShader}
+              uniforms={petalMatUniforms}
+              side={THREE.DoubleSide}
+              transparent
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Middle Staggered Petals */}
+      {Array.from({ length: midCount }, (_, i) => (
+        <group key={`mid-${i}`} rotation={[0, ((i + 0.5) / midCount) * Math.PI * 2, 0]}>
+          <mesh
+            ref={(el) => {
+              midRefs.current[i] = el;
+            }}
+            geometry={petalGeo}
+            rotation={[-0.68, 0, 0]}
+            scale={[0.88, 0.88, 0.88]}
+          >
+            <shaderMaterial
+              vertexShader={petalVertexShader}
+              fragmentShader={petalFragmentShader}
+              uniforms={petalMatUniforms}
+              side={THREE.DoubleSide}
+              transparent
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Outer Blooming Petals */}
+      {Array.from({ length: outerCount }, (_, i) => (
+        <group key={`outer-${i}`} rotation={[0, (i / outerCount) * Math.PI * 2, 0]}>
+          <mesh
+            ref={(el) => {
+              outerRefs.current[i] = el;
+            }}
+            geometry={petalGeo}
+            rotation={[-0.98, 0, 0]}
+          >
+            <shaderMaterial
+              vertexShader={petalVertexShader}
+              fragmentShader={petalFragmentShader}
+              uniforms={petalMatUniforms}
+              side={THREE.DoubleSide}
+              transparent
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function BotanicalHorizon({ scrollProgressRef, motionEnabled }) {
   const groupRef = useRef(null);
-  const petalGeo = useMemo(() => createPetalGeometry(), []);
+  const petalGeo = useMemo(() => createHDPetalGeometry(), []);
 
   const blossoms = useMemo(
     () => [
-      { x: -3.2, y: -2.55, z: -1.3, scale: 0.95, petals: 6, rotY: 0.2, opacity: 0.55 },
-      { x: -1.45, y: -2.75, z: -0.7, scale: 1.15, petals: 7, rotY: -0.3, opacity: 0.68 },
-      { x: 0.35, y: -2.85, z: -1.1, scale: 1.25, petals: 7, rotY: 0.1, opacity: 0.62 },
-      { x: 2.15, y: -2.65, z: -0.8, scale: 1.05, petals: 6, rotY: -0.2, opacity: 0.65 },
-      { x: 3.55, y: -2.5, z: -1.4, scale: 0.9, petals: 6, rotY: 0.4, opacity: 0.5 },
+      { x: -3.25, y: -2.45, z: -1.25, scale: 0.92, rotY: 0.25, opacity: 0.62, phase: 0.0 },
+      { x: -1.45, y: -2.62, z: -0.65, scale: 1.12, rotY: -0.35, opacity: 0.78, phase: 1.2 },
+      { x: 0.32, y: -2.72, z: -0.95, scale: 1.24, rotY: 0.12, opacity: 0.74, phase: 2.4 },
+      { x: 2.15, y: -2.55, z: -0.75, scale: 1.04, rotY: -0.22, opacity: 0.76, phase: 3.6 },
+      { x: 3.55, y: -2.4, z: -1.35, scale: 0.88, rotY: 0.42, opacity: 0.58, phase: 4.8 },
     ],
     []
   );
@@ -895,45 +1095,25 @@ function BotanicalHorizon({ scrollProgressRef, motionEnabled }) {
 
     const dt = Math.min(delta, 0.05);
     const scroll = scrollProgressRef.current;
-    // Slide down smoothly as user scrolls past the Hero, then rise gently near footer
-    const targetY = -scroll * 2.2 + Math.max(0, scroll - 0.75) * 1.6;
-    group.position.y = THREE.MathUtils.lerp(group.position.y, targetY, dt * 2.4);
+    // Slide smoothly out during mid-sections, rising back gracefully near the footer
+    const targetY = -scroll * 2.1 + Math.max(0, scroll - 0.72) * 1.55;
+    group.position.y = THREE.MathUtils.lerp(group.position.y, targetY, dt * 2.2);
 
     if (motionEnabled) {
-      const t = state.clock.elapsedTime;
-      group.rotation.z = Math.sin(t * 0.25) * 0.015;
+      group.rotation.z = Math.sin(state.clock.elapsedTime * 0.22) * 0.012;
     }
   });
 
   return (
     <group ref={groupRef}>
       {blossoms.map((b, bIdx) => (
-        <group
+        <BloomingFlower
           key={`blossom-${bIdx}`}
-          position={[b.x, b.y, b.z]}
-          rotation={[0.55, b.rotY, 0]}
-          scale={b.scale}
-        >
-          {Array.from({ length: b.petals }, (_, pIdx) => {
-            const angle = (pIdx / b.petals) * Math.PI * 2;
-            return (
-              <mesh
-                key={`petal-${bIdx}-${pIdx}`}
-                geometry={petalGeo}
-                rotation={[-0.78, angle, 0]}
-              >
-                <shaderMaterial
-                  vertexShader={petalVertexShader}
-                  fragmentShader={petalFragmentShader}
-                  uniforms={{ uOpacity: { value: b.opacity } }}
-                  side={THREE.DoubleSide}
-                  transparent
-                  depthWrite={false}
-                />
-              </mesh>
-            );
-          })}
-        </group>
+          config={b}
+          petalGeo={petalGeo}
+          scrollProgressRef={scrollProgressRef}
+          motionEnabled={motionEnabled}
+        />
       ))}
     </group>
   );
