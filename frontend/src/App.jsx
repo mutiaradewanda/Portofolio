@@ -1,10 +1,12 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import Logo from './components/Logo';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const HeroSculpture3D = lazy(() => import('./components/HeroSculpture3D'));
 const PortalParticles3D = lazy(() => import('./components/PortalParticles3D'));
@@ -131,6 +133,49 @@ export default function App() {
 
   const loaderRef = useRef(null);
   const heroCardRef = useRef(null);
+  const lenisRef = useRef(null);
+
+  const runViewTransition = useCallback(
+    (updateFn) => {
+      if (motionEnabled && typeof document !== 'undefined' && typeof document.startViewTransition === 'function') {
+        document.startViewTransition(() => {
+          flushSync(() => {
+            updateFn();
+          });
+        });
+      } else {
+        updateFn();
+      }
+    },
+    [motionEnabled]
+  );
+
+  const navigateWithTransition = useCallback(
+    (event, href) => {
+      if (!href || !href.startsWith('#')) return;
+      const targetEl = document.querySelector(href);
+      if (!targetEl) return;
+
+      event.preventDefault();
+      setMobileMenuOpen(false);
+
+      const jump = () => {
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(targetEl, { immediate: true });
+          ScrollTrigger.update();
+        } else {
+          targetEl.scrollIntoView({ behavior: 'auto' });
+        }
+      };
+
+      if (motionEnabled && typeof document.startViewTransition === 'function') {
+        document.startViewTransition(jump);
+      } else {
+        jump();
+      }
+    },
+    [motionEnabled]
+  );
 
   // Section 3 Refs (Prism Carousel + Marquee)
   const carouselSectionRef = useRef(null);
@@ -163,10 +208,12 @@ export default function App() {
     if (!motionEnabled) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.35,
       easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
       smoothWheel: true,
+      wheelMultiplier: 0.9,
     });
+    lenisRef.current = lenis;
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -177,6 +224,7 @@ export default function App() {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      lenisRef.current = null;
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
@@ -218,7 +266,8 @@ export default function App() {
             start: 'top top',
             end: '+=2400',
             pin: true,
-            scrub: 1,
+            anticipatePin: 1,
+            scrub: 1.35,
           },
         });
 
@@ -252,7 +301,8 @@ export default function App() {
             start: 'top top',
             end: '+=1800',
             pin: true,
-            scrub: 1,
+            anticipatePin: 1,
+            scrub: 1.35,
             onUpdate: (self) => {
               portalProgressRef.current = self.progress;
             },
@@ -288,7 +338,7 @@ export default function App() {
               trigger: statementSectionRef.current,
               start: 'top 80%',
               end: 'center center',
-              scrub: 1,
+              scrub: 1.25,
             },
           }
         );
@@ -303,7 +353,7 @@ export default function App() {
               trigger: statementSectionRef.current,
               start: 'top 70%',
               end: 'center center',
-              scrub: 1,
+              scrub: 1.25,
             },
           }
         );
@@ -319,7 +369,8 @@ export default function App() {
             start: 'top top',
             end: '+=2000',
             pin: true,
-            scrub: 1,
+            anticipatePin: 1,
+            scrub: 1.35,
           },
         });
       }
@@ -332,7 +383,8 @@ export default function App() {
             start: 'top top',
             end: '+=1600',
             pin: true,
-            scrub: 1,
+            anticipatePin: 1,
+            scrub: 1.35,
           },
         });
 
@@ -389,6 +441,7 @@ export default function App() {
         <div className="flex items-center justify-between gap-2 rounded-full border border-[#07060A]/10 bg-[#FFFFFF]/92 px-3 py-1.5 shadow-[0_10px_30px_rgba(7,6,10,0.08)] backdrop-blur-md">
           <a
             href="#hero"
+            onClick={(e) => navigateWithTransition(e, '#hero')}
             className="flex min-h-[44px] items-center gap-2 rounded-full px-2.5 text-sm font-bold tracking-tight text-[#07060A] no-underline"
           >
             <Logo size={22} variant="default" />
@@ -400,6 +453,7 @@ export default function App() {
               <a
                 key={item.label}
                 href={item.href}
+                onClick={(e) => navigateWithTransition(e, item.href)}
                 className="flex min-h-[44px] items-center rounded-full px-3 text-[13px] font-medium text-[#07060A]/75 no-underline transition-colors hover:bg-[#07060A]/5 hover:text-[#07060A]"
               >
                 {item.label}
@@ -410,6 +464,7 @@ export default function App() {
           <div className="flex items-center gap-1.5">
             <a
               href="#kontak"
+              onClick={(e) => navigateWithTransition(e, '#kontak')}
               className="flex min-h-[44px] items-center rounded-full bg-[#07060A] px-4 text-[13px] font-semibold text-[#F5F5F2] no-underline transition-colors hover:bg-[#3B14D9]"
             >
               Mulai
@@ -438,7 +493,7 @@ export default function App() {
                   <a
                     href={item.href}
                     className="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-medium text-[#07060A] no-underline hover:bg-[#F5F5F2]"
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => navigateWithTransition(e, item.href)}
                   >
                     {item.label}
                   </a>
@@ -479,12 +534,14 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <a
                     href="#galeri"
+                    onClick={(e) => navigateWithTransition(e, '#galeri')}
                     className="flex min-h-[44px] items-center rounded-full border border-[#F5F5F2]/40 bg-transparent px-6 text-sm font-semibold text-[#F5F5F2] no-underline transition-colors hover:bg-[#F5F5F2]/15"
                   >
                     Lihat Proyek
                   </a>
                   <a
                     href="#kontak"
+                    onClick={(e) => navigateWithTransition(e, '#kontak')}
                     className="flex min-h-[44px] items-center rounded-full bg-[#F5F5F2] px-6 text-sm font-semibold text-[#07060A] no-underline transition-colors hover:bg-[#C6FF2E]"
                   >
                     Hubungi Saya
@@ -594,7 +651,7 @@ export default function App() {
           <div className="relative z-10 mt-6">
             <button
               type="button"
-              onClick={() => setActiveCollectionModal(true)}
+              onClick={() => runViewTransition(() => setActiveCollectionModal(true))}
               className="min-h-[44px] rounded-full bg-[#07060A] px-6 text-xs font-semibold text-[#F5F5F2] transition-colors hover:bg-[#3B14D9]"
             >
               Lihat koleksi
@@ -741,7 +798,7 @@ export default function App() {
 
                   <button
                     type="button"
-                    onClick={() => setSelectedProject(proj)}
+                    onClick={() => runViewTransition(() => setSelectedProject(proj))}
                     className="min-h-[44px] shrink-0 translate-y-2 rounded-full bg-[#F5F5F2] px-4 text-xs font-bold text-[#07060A] opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 hover:bg-[#C6FF2E]"
                   >
                     Lihat Detail
@@ -800,6 +857,7 @@ export default function App() {
                 </a>
                 <a
                   href="#hero"
+                  onClick={(e) => navigateWithTransition(e, '#hero')}
                   className="flex min-h-[48px] items-center rounded-full border border-[#F5F5F2]/40 px-6 text-sm font-semibold text-[#F5F5F2] no-underline transition-colors hover:bg-[#F5F5F2]/15"
                 >
                   Kembali ke Atas
@@ -824,10 +882,11 @@ export default function App() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#07060A]/80 p-4 backdrop-blur-md"
           role="presentation"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedProject(null);
+            if (e.target === e.currentTarget) runViewTransition(() => setSelectedProject(null));
           }}
         >
           <div
+            style={{ viewTransitionName: 'modal-panel' }}
             className="w-full max-w-lg rounded-3xl border border-[#F5F5F2]/15 bg-[#0E0D15] p-6 text-[#F5F5F2]"
             role="dialog"
             aria-modal="true"
@@ -844,7 +903,7 @@ export default function App() {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedProject(null)}
+                onClick={() => runViewTransition(() => setSelectedProject(null))}
                 className="min-h-[44px] rounded-full border border-[#F5F5F2]/20 px-4 text-xs font-semibold text-[#F5F5F2]"
               >
                 Tutup
@@ -891,10 +950,11 @@ export default function App() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#07060A]/80 p-4 backdrop-blur-md"
           role="presentation"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setActiveCollectionModal(false);
+            if (e.target === e.currentTarget) runViewTransition(() => setActiveCollectionModal(false));
           }}
         >
           <div
+            style={{ viewTransitionName: 'modal-panel' }}
             className="w-full max-w-lg rounded-3xl border border-[#F5F5F2]/15 bg-[#0E0D15] p-6 text-[#F5F5F2]"
             role="dialog"
             aria-modal="true"
@@ -906,7 +966,7 @@ export default function App() {
               </h3>
               <button
                 type="button"
-                onClick={() => setActiveCollectionModal(false)}
+                onClick={() => runViewTransition(() => setActiveCollectionModal(false))}
                 className="min-h-[44px] rounded-full border border-[#F5F5F2]/20 px-4 text-xs font-semibold text-[#F5F5F2]"
               >
                 Tutup

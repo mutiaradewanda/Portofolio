@@ -50,6 +50,74 @@ button:disabled {
   .orbit-satellite-spin {
     animation: none !important;
   }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(modal-panel),
+  ::view-transition-new(modal-panel) {
+    animation: none !important;
+  }
+}
+
+/* View Transitions API smooth crossfade & depth */
+::view-transition-old(root) {
+  animation: vtFadeOut 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: vtFadeIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-old(modal-panel) {
+  animation: vtModalOut 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(modal-panel) {
+  animation: vtModalIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vtFadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes vtFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes vtModalOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes vtModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes orbitSatellite {
