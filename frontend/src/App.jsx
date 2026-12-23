@@ -418,8 +418,8 @@ export default function App() {
         if (floatingCenterLogoRef.current) {
           floatTl.fromTo(
             floatingCenterLogoRef.current,
-            { scale: 0.85, opacity: 1 },
-            { scale: 1.65, opacity: 0, duration: 0.75, ease: 'power2.out' },
+            { scale: 0.65, opacity: 1 },
+            { scale: 1.6, opacity: 1, duration: 1, ease: 'power2.inOut' },
             0.1
           );
         }
@@ -848,7 +848,7 @@ export default function App() {
             className="pointer-events-none absolute z-20 flex items-center justify-center will-change-transform"
             aria-hidden="true"
           >
-            <Logo size={96} variant="white" />
+            <Logo size={160} variant="white" />
           </div>
         </section>
 
