@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -221,8 +221,21 @@ function WavyOrbitCenterpiece({ pointerRef, motionEnabled, isMobile }) {
 }
 
 export default function HeroSculpture3D({ motionEnabled }) {
+  const containerRef = useRef(null);
   const pointerRef = useRef({ x: 0, y: 0 });
+  const [isVisible, setIsVisible] = useState(true);
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.02 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (isMobile || !motionEnabled) return undefined;
@@ -237,23 +250,26 @@ export default function HeroSculpture3D({ motionEnabled }) {
   }, [isMobile, motionEnabled]);
 
   return (
-    <Canvas
-      dpr={isMobile ? [1, 1.5] : [1, 2]}
-      camera={{ position: [0, 0, 6.2], fov: 42 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      onCreated={({ gl, scene }) => {
-        gl.setClearColor(0x000000, 0);
-        scene.background = null;
-      }}
-    >
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[-4, 5, 5]} intensity={2.2} color="#FFFFFF" />
-      <pointLight position={[3, -2, 3]} intensity={2.0} color="#B9A6FF" />
-      <WavyOrbitCenterpiece
-        pointerRef={pointerRef}
-        motionEnabled={motionEnabled}
-        isMobile={isMobile}
-      />
-    </Canvas>
+    <div ref={containerRef} className="h-full w-full">
+      <Canvas
+        frameloop={isVisible ? 'always' : 'never'}
+        dpr={isMobile ? [1, 1.5] : [1, 2]}
+        camera={{ position: [0, 0, 6.2], fov: 42 }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl, scene }) => {
+          gl.setClearColor(0x000000, 0);
+          scene.background = null;
+        }}
+      >
+        <ambientLight intensity={0.75} />
+        <directionalLight position={[-4, 5, 5]} intensity={2.2} color="#FFFFFF" />
+        <pointLight position={[3, -2, 3]} intensity={2.0} color="#B9A6FF" />
+        <WavyOrbitCenterpiece
+          pointerRef={pointerRef}
+          motionEnabled={motionEnabled}
+          isMobile={isMobile}
+        />
+      </Canvas>
+    </div>
   );
 }

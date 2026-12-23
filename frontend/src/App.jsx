@@ -6,6 +6,7 @@ import Lenis from 'lenis';
 import Logo from './components/Logo';
 
 gsap.registerPlugin(ScrollTrigger);
+gsap.defaults({ force3D: true });
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 const HeroSculpture3D = lazy(() => import('./components/HeroSculpture3D'));
@@ -572,7 +573,7 @@ export default function App() {
           <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden">
             <div
               ref={marqueeTrackRef}
-              className="flex w-max items-center gap-8 text-[clamp(4rem,11vw,9rem)] font-bold tracking-[-0.04em] text-[#07060A]/12 select-none"
+              className="flex w-max items-center gap-8 text-[clamp(4rem,11vw,9rem)] font-bold tracking-[-0.04em] text-[#07060A]/12 will-change-transform select-none"
             >
               <span>Desain</span>
               <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/25" />
@@ -595,7 +596,7 @@ export default function App() {
           >
             <div
               ref={prismRef}
-              className="relative flex h-full w-[250px] items-center justify-center sm:w-[290px]"
+              className="relative flex h-full w-[250px] items-center justify-center will-change-transform sm:w-[290px]"
               style={{ transformStyle: 'preserve-3d' }}
             >
               {PRISM_TEMPLATES.map((tpl, idx) => (
@@ -726,7 +727,7 @@ export default function App() {
           ref={gallerySectionRef}
           className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-[#07060A] py-16 text-[#F5F5F2]"
         >
-          <div ref={galleryTrackRef} className="flex w-max gap-6 px-5 sm:gap-8 sm:px-10">
+          <div ref={galleryTrackRef} className="flex w-max gap-6 px-5 will-change-transform sm:gap-8 sm:px-10">
             {HORIZONTAL_PROJECTS.map((proj) => (
               <article
                 key={proj.id}
@@ -829,7 +830,7 @@ export default function App() {
 
           <div
             ref={floatingCenterCardRef}
-            className="relative z-10 flex h-56 w-56 items-center justify-center rounded-3xl bg-linear-to-br from-[#230B8A] via-[#3B14D9] to-[#B9A6FF] shadow-[0_0_90px_rgba(59,20,217,0.55)]"
+            className="relative z-10 flex h-56 w-56 items-center justify-center rounded-3xl bg-linear-to-br from-[#230B8A] via-[#3B14D9] to-[#B9A6FF] will-change-transform"
             aria-hidden="true"
           >
             <Logo size={46} variant="white" />

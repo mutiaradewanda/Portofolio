@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -199,19 +199,35 @@ function PortalScene({ portalProgressRef, motionEnabled, isMobile }) {
 }
 
 export default function PortalParticles3D({ portalProgressRef, motionEnabled }) {
+  const containerRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.02 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <Canvas
-      dpr={isMobile ? [1, 1.35] : [1, 2]}
-      camera={{ position: [0, 0, 5.8], fov: 45 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-    >
-      <PortalScene
-        portalProgressRef={portalProgressRef}
-        motionEnabled={motionEnabled}
-        isMobile={isMobile}
-      />
-    </Canvas>
+    <div ref={containerRef} className="h-full w-full">
+      <Canvas
+        frameloop={isVisible ? 'always' : 'never'}
+        dpr={isMobile ? [1, 1.35] : [1, 2]}
+        camera={{ position: [0, 0, 5.8], fov: 45 }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      >
+        <PortalScene
+          portalProgressRef={portalProgressRef}
+          motionEnabled={motionEnabled}
+          isMobile={isMobile}
+        />
+      </Canvas>
+    </div>
   );
 }
