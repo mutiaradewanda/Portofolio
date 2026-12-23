@@ -202,6 +202,7 @@ export default function App() {
   // Section 7 Refs (Floating Gallery -> Section 8)
   const floatingSectionRef = useRef(null);
   const floatingCenterCardRef = useRef(null);
+  const floatingCenterLogoRef = useRef(null);
   const floatingTilesRef = useRef([]);
 
   // Sync Lenis smooth scroll with GSAP ScrollTrigger
@@ -413,6 +414,15 @@ export default function App() {
           { scale: 12, borderRadius: '0px', duration: 1, ease: 'power2.inOut' },
           0.1
         );
+
+        if (floatingCenterLogoRef.current) {
+          floatTl.fromTo(
+            floatingCenterLogoRef.current,
+            { scale: 0.85, opacity: 1 },
+            { scale: 1.65, opacity: 0, duration: 0.75, ease: 'power2.out' },
+            0.1
+          );
+        }
       }
     });
 
@@ -830,10 +840,15 @@ export default function App() {
 
           <div
             ref={floatingCenterCardRef}
-            className="relative z-10 flex h-56 w-56 items-center justify-center rounded-3xl bg-linear-to-br from-[#230B8A] via-[#3B14D9] to-[#B9A6FF] will-change-transform"
+            className="relative z-10 h-56 w-56 rounded-3xl bg-linear-to-br from-[#230B8A] via-[#3B14D9] to-[#B9A6FF] will-change-transform"
+            aria-hidden="true"
+          />
+          <div
+            ref={floatingCenterLogoRef}
+            className="pointer-events-none absolute z-20 flex items-center justify-center will-change-transform"
             aria-hidden="true"
           >
-            <Logo size={46} variant="white" />
+            <Logo size={96} variant="white" />
           </div>
         </section>
 

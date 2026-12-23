@@ -17,6 +17,7 @@ export default function Logo({
       height={size}
       viewBox="0 0 64 64"
       fill="none"
+      shapeRendering="geometricPrecision"
       className={className}
       aria-hidden="true"
     >
