@@ -1057,14 +1057,13 @@ export default function App() {
               </h2>
 
               <div className="mb-8 flex flex-wrap items-center gap-3">
-                <a
-                  href="https://mail.google.com/mail/?view=cm&fs=1&to=mutiaradewanda02@gmail.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex min-h-[48px] items-center rounded-full bg-[#F5F5F2] px-7 text-sm font-bold text-[#07060A] no-underline transition-colors hover:bg-[#C6FF2E]"
+                <button
+                  type="button"
+                  onClick={() => runViewTransition(() => setContactModalOpen(true))}
+                  className="flex min-h-[48px] items-center rounded-full bg-[#F5F5F2] px-7 text-sm font-bold text-[#07060A] transition-colors hover:bg-[#C6FF2E]"
                 >
                   Hubungi Saya
-                </a>
+                </button>
                 <a
                   href="#hero"
                   onClick={(e) => navigateWithTransition(e, '#hero')}
