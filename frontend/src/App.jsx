@@ -6,7 +6,6 @@ import Lenis from 'lenis';
 import Logo from './components/Logo';
 
 gsap.registerPlugin(ScrollTrigger);
-gsap.defaults({ force3D: true });
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 const HeroSculpture3D = lazy(() => import('./components/HeroSculpture3D'));
@@ -15,59 +14,94 @@ const ChromeOrbit3D = lazy(() => import('./components/ChromeOrbit3D'));
 
 const NAV_ITEMS = [
   { label: 'Beranda', href: '#hero' },
-  { label: 'Koleksi', href: '#koleksi' },
+  { label: 'Sertifikat', href: '#koleksi' },
   { label: 'Tentang', href: '#portal' },
-  { label: 'Galeri', href: '#galeri' },
+  { label: 'Proyek', href: '#galeri' },
   { label: 'Kontak', href: '#kontak' },
 ];
 
-const PRISM_TEMPLATES = [
+const PRISM_CERTIFICATES = [
   {
-    id: 'tpl-1',
-    name: 'Studio Editorial',
-    tag: 'Template 01',
+    id: 'cert-1',
+    name: 'Magang / PKL E-Government',
+    issuer: 'Kominfo Kabupaten Bojonegoro',
+    year: '2026',
+    number: '400.14.11/875/412.213/2026',
+    date: '26 November 2026',
+    image: '/certificates/kominfo-bojonegoro.jpg',
+    aspectRatio: '1080 / 750',
+    description:
+      'Menyelesaikan kegiatan Magang / Praktik Kerja Lapangan (PKL) di Bidang Layanan E-Government Dinas Komunikasi dan Informatika Kabupaten Bojonegoro (7 Juli - 7 Agustus 2026).',
     bg: 'bg-[#0E0E14] text-[#F5F5F2]',
-    accent: 'bg-[#C6FF2E] text-[#07060A]',
-    layout: 'split',
+    layout: 'certificate',
   },
   {
-    id: 'tpl-2',
-    name: 'Fintech Grid',
-    tag: 'Template 02',
+    id: 'cert-2',
+    name: 'Finalist International Creative Video',
+    issuer: 'Gayatama 5 - Universitas Negeri Surabaya',
+    year: '2026',
+    number: '155299/UN38.13/DL.01.02/2026',
+    date: '9 Oktober 2026',
+    image: '/certificates/gayatama-unesa.jpg',
+    aspectRatio: '1080 / 750',
+    description:
+      'Finalists in the International Creative Video Content Competition pada ajang Gayatama 5 yang diselenggarakan oleh Direktorat Kemahasiswaan dan Alumni Universitas Negeri Surabaya.',
     bg: 'bg-[#111827] text-[#F5F5F2]',
-    accent: 'bg-[#3B14D9] text-[#F5F5F2]',
-    layout: 'dashboard',
+    layout: 'certificate',
   },
   {
-    id: 'tpl-3',
-    name: 'Commerce Minimal',
-    tag: 'Template 03',
+    id: 'cert-3',
+    name: 'Web Development Competition',
+    issuer: 'MIT-Week 2026 - Univ. Mulawarman',
+    year: '2026',
+    number: '002/MIT-WEEK-AI/XI/2026',
+    date: '2026',
+    image: '/certificates/mit-week.jpg',
+    aspectRatio: '1080 / 751',
+    description:
+      'Peserta Web Development Competition dalam kegiatan Mulawarman Informatics Tech Week (MIT-Week) 2026.',
     bg: 'bg-[#F5F5F2] text-[#07060A] border border-[#07060A]/15',
-    accent: 'bg-[#07060A] text-[#F5F5F2]',
-    layout: 'product',
+    layout: 'certificate',
   },
   {
-    id: 'tpl-4',
-    name: 'Motion Showcase',
-    tag: 'Template 04',
+    id: 'cert-4',
+    name: 'Lomba Infografis Enchantax 2.0',
+    issuer: 'Tax Center PKN STAN',
+    year: '2025',
+    number: 'SERT-2380/PKN.1/2025',
+    date: '30 Desember 2025',
+    image: '/certificates/enchantax-stan.jpg',
+    aspectRatio: '1023 / 730',
+    description:
+      'Peserta Lomba Infografis dalam pelaksanaan Tahap Enchantax 2.0 yang diselenggarakan oleh Tax Center Politeknik Keuangan Negara STAN.',
     bg: 'bg-[#161224] text-[#F5F5F2]',
-    accent: 'bg-[#B9A6FF] text-[#07060A]',
-    layout: 'media',
+    layout: 'certificate',
   },
   {
-    id: 'tpl-5',
-    name: 'SaaS Workspace',
-    tag: 'Template 05',
+    id: 'cert-5',
+    name: 'Teknik Informatika PENS',
+    issuer: 'Politeknik Elektronika Negeri Surabaya',
+    year: '2025 - 2026',
+    number: 'Rekam Jejak Kompetisi & PKL',
+    date: '2025 - 2026',
+    image: '',
+    aspectRatio: '1080 / 750',
+    description:
+      'Kumpulan sertifikat kompetisi pengembangan web, video kreatif internasional, infografis, dan pengalaman PKL layanan E-Government.',
     bg: 'bg-[#09151A] text-[#F5F5F2]',
-    accent: 'bg-[#C6FF2E] text-[#07060A]',
-    layout: 'metrics',
+    layout: 'summary',
   },
   {
-    id: 'tpl-6',
-    name: 'portofolio AI Core',
-    tag: 'Template 06',
+    id: 'cert-6',
+    name: 'portofolio Pencapaian',
+    issuer: 'Mutiara Dewanda Prisvilla',
+    year: '2026',
+    number: '',
+    date: '',
+    image: '',
+    aspectRatio: '1080 / 750',
+    description: '',
     bg: 'bg-linear-to-br from-[#3B14D9] via-[#5B35E5] to-[#B9A6FF] text-[#F5F5F2]',
-    accent: 'bg-[#F5F5F2] text-[#07060A]',
     layout: 'star-portal',
   },
 ];
@@ -130,7 +164,16 @@ export default function App() {
   const [loaderVisible, setLoaderVisible] = useState(() => motionEnabled);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeCollectionModal, setActiveCollectionModal] = useState(false);
+  const [selectedCertificate, setSelectedCertificate] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [contactForm, setContactForm] = useState({
+    name: '',
+    company: '',
+    email: '',
+    description: '',
+  });
+  const [contactStatus, setContactStatus] = useState({ type: 'idle', message: '' });
 
   const loaderRef = useRef(null);
   const heroCardRef = useRef(null);
@@ -178,11 +221,11 @@ export default function App() {
     [motionEnabled]
   );
 
-  // Section 3 Refs (Prism Carousel + Marquee)
+  // Section 3 Refs (Coverflow Carousel + Marquee)
   const carouselSectionRef = useRef(null);
   const marqueeTrackRef = useRef(null);
-  const prismRef = useRef(null);
-  const firstPrismCardRef = useRef(null);
+  const coverflowCardsRef = useRef([]);
+  const applyCoverflowRef = useRef(null);
 
   // Section 4 Refs (Portal Transition)
   const portalSectionRef = useRef(null);
@@ -260,8 +303,42 @@ export default function App() {
         }
       }
 
-      // 3. Carousel 3D (Pinned + Marquee + 6-card Y-axis Prism)
-      if (carouselSectionRef.current && prismRef.current && marqueeTrackRef.current) {
+      // 3. Coverflow Carousel (Pinned + Marquee + Scroll-driven Coverflow + Snap)
+      if (carouselSectionRef.current && marqueeTrackRef.current) {
+        const totalCards = PRISM_CERTIFICATES.length;
+        let lastProgress = 0;
+
+        const applyCoverflow = (progress = lastProgress) => {
+          lastProgress = progress;
+          const activePos = progress * (totalCards - 1);
+          const nearestIdx = Math.min(totalCards - 1, Math.max(0, Math.round(activePos)));
+          const activeEl = coverflowCardsRef.current[nearestIdx];
+          const activeW = activeEl ? activeEl.offsetWidth : 480;
+          const gap = window.innerWidth >= 1024 ? 70 : window.innerWidth >= 640 ? 40 : 24;
+
+          coverflowCardsRef.current.forEach((card, idx) => {
+            if (!card) return;
+            const offset = idx - activePos;
+            const absOffset = Math.abs(offset);
+            const cardW = card.offsetWidth || activeW;
+
+            const clampedOffset = Math.max(-1, Math.min(1, offset));
+            const rotateY = clampedOffset * -40;
+            const translateZ = -Math.min(absOffset, 2) * 250;
+            const translateX = offset * (activeW * 0.5 + (cardW * 0.8) * 0.5 + gap);
+            const zIndex = 100 - Math.round(absOffset * 10);
+            const brightness = Math.max(0.85, 1 - absOffset * 0.15);
+
+            card.style.transform = `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg)`;
+            card.style.opacity = '1';
+            card.style.zIndex = `${zIndex}`;
+            card.style.filter = brightness < 0.995 ? `brightness(${brightness.toFixed(2)})` : 'none';
+          });
+        };
+
+        applyCoverflowRef.current = applyCoverflow;
+        applyCoverflow(0);
+
         const carouselTl = gsap.timeline({
           scrollTrigger: {
             trigger: carouselSectionRef.current,
@@ -270,23 +347,17 @@ export default function App() {
             pin: true,
             anticipatePin: 1,
             scrub: 1.35,
+            snap: {
+              snapTo: 1 / (totalCards - 1),
+              duration: { min: 0.25, max: 0.55 },
+              delay: 0.08,
+              ease: 'power2.out',
+            },
+            onUpdate: (self) => {
+              applyCoverflow(self.progress);
+            },
           },
         });
-
-        if (firstPrismCardRef.current) {
-          carouselTl.fromTo(
-            firstPrismCardRef.current,
-            { rotateZ: -12, y: 40 },
-            { rotateZ: 0, y: 0, duration: 0.25, ease: 'power2.out' },
-            0
-          );
-        }
-
-        carouselTl.to(
-          prismRef.current,
-          { rotateY: -300, duration: 1, ease: 'none' },
-          0
-        );
 
         carouselTl.to(
           marqueeTrackRef.current,
@@ -429,7 +500,68 @@ export default function App() {
     return () => ctx.revert();
   }, [motionEnabled]);
 
-  const prismRadius = typeof window !== 'undefined' && window.innerWidth < 768 ? 240 : 370;
+  // Close any open modal with Escape key
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      if (contactModalOpen) {
+        runViewTransition(() => setContactModalOpen(false));
+      } else if (selectedCertificate) {
+        runViewTransition(() => setSelectedCertificate(null));
+      } else if (activeCollectionModal) {
+        runViewTransition(() => setActiveCollectionModal(false));
+      } else if (selectedProject) {
+        runViewTransition(() => setSelectedProject(null));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [contactModalOpen, selectedCertificate, activeCollectionModal, selectedProject, runViewTransition]);
+
+  const handleSendContact = (channel) => {
+    const name = contactForm.name.trim();
+    const company = contactForm.company.trim();
+    const email = contactForm.email.trim();
+    const desc = contactForm.description.trim();
+
+    if (!name || !email || !desc) {
+      setContactStatus({
+        type: 'error',
+        message: 'Mohon isi nama, email, dan deskripsi proyek terlebih dahulu.',
+      });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setContactStatus({
+        type: 'error',
+        message: 'Format email belum valid. Periksa kembali alamat email Anda.',
+      });
+      return;
+    }
+
+    const companyLine = company ? `Perusahaan/Instansi: ${company}\n` : '';
+    const bodyText = `Halo Mutiara,\n\nNama: ${name}\n${companyLine}Email: ${email}\n\nDeskripsi Proyek:\n${desc}`;
+
+    if (channel === 'whatsapp') {
+      const waUrl = `https://wa.me/6282336496706?text=${encodeURIComponent(bodyText)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      setContactStatus({
+        type: 'success',
+        message: 'Membuka WhatsApp dengan detail pesan yang sudah terisi.',
+      });
+    } else {
+      const subject = `Kolaborasi Proyek Web${company ? ` - ${company}` : ''}`;
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=mutiaradewanda02@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+      window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+      setContactStatus({
+        type: 'success',
+        message: 'Membuka Gmail untuk mengirim pesan ke mutiaradewanda02@gmail.com.',
+      });
+    }
+  };
+
+  // Keep clean modal Escape handler above
 
   return (
     <div className="min-h-screen bg-[#F5F5F2] text-[#07060A]">
@@ -456,7 +588,7 @@ export default function App() {
             className="flex min-h-[44px] items-center gap-2 rounded-full px-2.5 text-sm font-bold tracking-tight text-[#07060A] no-underline"
           >
             <Logo size={22} variant="default" />
-            <span>portofolio</span>
+            <span>Mutiara</span>
           </a>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
@@ -474,11 +606,11 @@ export default function App() {
 
           <div className="flex items-center gap-1.5">
             <a
-              href="#kontak"
-              onClick={(e) => navigateWithTransition(e, '#kontak')}
+              href="/cv.pdf"
+              download="CV-Mutiara.pdf"
               className="flex min-h-[44px] items-center rounded-full bg-[#07060A] px-4 text-[13px] font-semibold text-[#F5F5F2] no-underline transition-colors hover:bg-[#3B14D9]"
             >
-              Mulai
+              Unduh CV
             </a>
             <button
               type="button"
@@ -528,11 +660,11 @@ export default function App() {
             />
 
             <div className="relative z-10 grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-[55fr_45fr] lg:gap-10">
-              {/* Left 55%: Headline + Web Developer Intro + 2 Buttons */}
+              {/* Left 55%: Headline + Web Developer Intro + 2 Buttons + Social Icons */}
               <div className="flex flex-col gap-6">
                 <h1 className="m-0 text-[clamp(2rem,4.4vw,4.5rem)] leading-[1.02] font-bold tracking-[-0.04em]">
                   <span className="block text-[#F5F5F2]">Halo, saya Mutiara.</span>
-                  <span className="block text-[#F5F5F2]/50">
+                  <span className="block text-[#F5F5F2]/70">
                     Saya membuat web yang terasa hidup.
                   </span>
                 </h1>
@@ -546,16 +678,54 @@ export default function App() {
                   <a
                     href="#galeri"
                     onClick={(e) => navigateWithTransition(e, '#galeri')}
-                    className="flex min-h-[44px] items-center rounded-full border border-[#F5F5F2]/40 bg-transparent px-6 text-sm font-semibold text-[#F5F5F2] no-underline transition-colors hover:bg-[#F5F5F2]/15"
+                    className="flex min-h-[44px] items-center rounded-full bg-[#F5F5F2] px-6 text-sm font-semibold text-[#07060A] no-underline transition-colors hover:bg-[#C6FF2E]"
                   >
                     Lihat Proyek
                   </a>
                   <a
                     href="#kontak"
                     onClick={(e) => navigateWithTransition(e, '#kontak')}
-                    className="flex min-h-[44px] items-center rounded-full bg-[#F5F5F2] px-6 text-sm font-semibold text-[#07060A] no-underline transition-colors hover:bg-[#C6FF2E]"
+                    className="flex min-h-[44px] items-center rounded-full border border-[#F5F5F2]/40 bg-transparent px-6 text-sm font-semibold text-[#F5F5F2] no-underline transition-colors hover:bg-[#F5F5F2]/15"
                   >
                     Hubungi Saya
+                  </a>
+                </div>
+
+                {/* Social Icon Links (GitHub, LinkedIn, Email) */}
+                <div className="flex items-center gap-2 pt-1">
+                  <a
+                    href="https://github.com/mutiaradewanda"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F5F5F2]/25 text-[#F5F5F2] transition-colors hover:border-[#F5F5F2] hover:bg-[#F5F5F2]/10"
+                  >
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.38 9.38 0 0 1 12 6.94c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+                    </svg>
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/mutiara-dewanda-undefined-aa2627424/"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F5F5F2]/25 text-[#F5F5F2] transition-colors hover:border-[#F5F5F2] hover:bg-[#F5F5F2]/10"
+                  >
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                    </svg>
+                  </a>
+                  <a
+                    href="https://mail.google.com/mail/?view=cm&fs=1&to=mutiaradewanda02@gmail.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Kirim pesan ke Gmail"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F5F5F2]/25 text-[#F5F5F2] transition-colors hover:border-[#F5F5F2] hover:bg-[#F5F5F2]/10"
+                  >
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
                   </a>
                 </div>
               </div>
@@ -577,95 +747,117 @@ export default function App() {
         <section
           id="koleksi"
           ref={carouselSectionRef}
-          className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#F5F5F2] py-20"
+          className="relative flex h-screen flex-col items-center justify-between gap-6 overflow-hidden bg-[#F5F5F2] px-4 pt-22 pb-8 sm:pt-24 sm:pb-10"
         >
-          {/* Giant Marquee Behind */}
+          {/* Section Title */}
+          <div className="relative z-10 shrink-0 text-center">
+            <h2 className="m-0 text-[clamp(1.6rem,3.2vw,2.6rem)] leading-tight font-bold tracking-[-0.03em] text-[#07060A]">
+              Penghargaan &amp; Sertifikat
+            </h2>
+          </div>
+
+          {/* Faint Marquee Behind */}
           <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden">
             <div
               ref={marqueeTrackRef}
-              className="flex w-max items-center gap-8 text-[clamp(4rem,11vw,9rem)] font-bold tracking-[-0.04em] text-[#07060A]/12 will-change-transform select-none"
+              className="flex w-max items-center gap-8 text-[clamp(4rem,11vw,9rem)] font-bold tracking-[-0.04em] text-[#07060A]/5 will-change-transform select-none"
             >
-              <span>Desain</span>
-              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/25" />
+              <span>Sertifikat</span>
+              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/12" />
+              <span>Penghargaan</span>
+              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/12" />
               <span>portofolio</span>
-              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/25" />
-              <span>Kecepatan</span>
-              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/25" />
-              <span>Interaksi 3D</span>
-              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/25" />
-              <span>Desain</span>
-              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/25" />
-              <span>portofolio</span>
+              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/12" />
+              <span>Prestasi</span>
+              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/12" />
+              <span>Sertifikat</span>
+              <span className="h-4 w-4 rounded-full border-2 border-[#07060A]/12" />
+              <span>Penghargaan</span>
             </div>
           </div>
 
-          {/* 3D Prism Stage */}
+          {/* Coverflow Stage (flex-1 so it never overlaps title or button) */}
           <div
-            className="relative z-10 flex h-[390px] w-full items-center justify-center sm:h-[430px]"
-            style={{ perspective: '1500px' }}
+            className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center"
+            style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
           >
             <div
-              ref={prismRef}
-              className="relative flex h-full w-[250px] items-center justify-center will-change-transform sm:w-[290px]"
+              className="relative flex h-full w-full items-center justify-center"
               style={{ transformStyle: 'preserve-3d' }}
             >
-              {PRISM_TEMPLATES.map((tpl, idx) => (
+              {PRISM_CERTIFICATES.map((cert, idx) => (
                 <article
-                  key={tpl.id}
-                  ref={idx === 0 ? firstPrismCardRef : undefined}
-                  className={`absolute flex h-[340px] w-[240px] flex-col justify-between rounded-3xl p-5 shadow-[0_24px_50px_rgba(7,6,10,0.18)] sm:h-[380px] sm:w-[280px] ${tpl.bg}`}
-                  style={{
-                    transform: `rotateY(${idx * 60}deg) translateZ(${prismRadius}px)`,
-                    backfaceVisibility: 'hidden',
+                  key={cert.id}
+                  ref={(el) => {
+                    coverflowCardsRef.current[idx] = el;
                   }}
+                  className={`cert-card absolute rounded-3xl shadow-[0_20px_45px_rgba(7,6,10,0.16)] will-change-transform ${cert.bg}`}
                 >
-                  <div className="flex items-center justify-between text-[11px] font-semibold opacity-75">
-                    <span>{tpl.tag}</span>
-                    <Logo size={18} variant={tpl.id === 'tpl-3' ? 'default' : 'white'} />
+                  <div className="flex shrink-0 items-center justify-between text-[11px] font-semibold opacity-75">
+                    <span>{cert.year}</span>
+                    <Logo size={16} variant={cert.id === 'cert-3' ? 'default' : 'white'} />
                   </div>
 
-                  {/* Distinct Mockup Inside Each Card */}
-                  {tpl.layout === 'star-portal' ? (
-                    <div className="flex flex-1 flex-col items-center justify-center gap-3">
-                      <Logo size={60} variant="white" />
-                      <span className="text-center text-lg font-bold tracking-tight">
-                        {tpl.name}
+                  {cert.layout === 'star-portal' ? (
+                    <div className="cert-frame-alt flex flex-col items-center justify-center gap-3 border border-[#F5F5F2]/20 bg-[#F5F5F2]/10">
+                      <Logo size={56} variant="white" />
+                      <span className="text-center text-base font-bold tracking-tight">
+                        {cert.name}
                       </span>
                     </div>
+                  ) : cert.layout === 'certificate' ? (
+                    <button
+                      type="button"
+                      onClick={() => runViewTransition(() => setSelectedCertificate(cert))}
+                      className="group block border-0 bg-transparent p-0 text-left"
+                    >
+                      <div className="cert-frame shadow-xs">
+                        <img
+                          src={cert.image}
+                          alt={`Sertifikat ${cert.name}`}
+                          onLoad={() => applyCoverflowRef.current?.()}
+                          className="rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                    </button>
                   ) : (
-                    <div className="my-3 flex flex-1 flex-col justify-between rounded-2xl border border-current/15 bg-current/5 p-3">
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-current opacity-40" />
-                        <span className="h-2 w-2 rounded-full bg-current opacity-25" />
-                      </div>
-                      <div className="space-y-2">
-                        <div className="h-3 w-3/4 rounded bg-current opacity-25" />
-                        <div className="h-3 w-1/2 rounded bg-current opacity-15" />
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="h-12 rounded-lg bg-current opacity-10" />
-                        <div className={`h-12 rounded-lg ${tpl.accent} flex items-center justify-center text-[10px] font-bold`}>
-                          UI
-                        </div>
-                      </div>
+                    <div className="cert-frame-alt flex flex-col justify-between border border-current/15 bg-current/5 p-4">
+                      <span className="text-xs font-semibold text-[#C6FF2E]">
+                        4 Sertifikat Terverifikasi
+                      </span>
+                      <p className="m-0 text-xs leading-relaxed opacity-85 sm:text-sm">
+                        {cert.description}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => runViewTransition(() => setActiveCollectionModal(true))}
+                        className="min-h-[38px] self-start rounded-full bg-[#C6FF2E] px-4 text-xs font-bold text-[#07060A]"
+                      >
+                        Buka Semua
+                      </button>
                     </div>
                   )}
 
-                  <div>
-                    <h2 className="m-0 text-base font-bold tracking-tight">{tpl.name}</h2>
+                  <div className="shrink-0">
+                    <h3 className="cert-title m-0 truncate text-sm font-bold tracking-tight sm:text-base">
+                      {cert.name}
+                    </h3>
+                    <p className="cert-org m-0 mt-0.5 truncate text-[11px] opacity-70">
+                      {cert.issuer}
+                    </p>
                   </div>
                 </article>
               ))}
             </div>
           </div>
 
-          <div className="relative z-10 mt-6">
+          <div className="relative z-10 shrink-0">
             <button
               type="button"
               onClick={() => runViewTransition(() => setActiveCollectionModal(true))}
               className="min-h-[44px] rounded-full bg-[#07060A] px-6 text-xs font-semibold text-[#F5F5F2] transition-colors hover:bg-[#3B14D9]"
             >
-              Lihat koleksi
+              Lihat Detail
             </button>
           </div>
         </section>
@@ -855,21 +1047,23 @@ export default function App() {
         {/* 8. CTA PENUTUP (Full Purple Gradient + Shiny 3D Chrome Orbit) */}
         <section
           id="kontak"
-          className="relative flex min-h-screen items-center overflow-hidden bg-linear-to-br from-[#230B8A] via-[#3B14D9] to-[#B9A6FF] text-[#F5F5F2]"
+          className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-linear-to-br from-[#230B8A] via-[#3B14D9] to-[#B9A6FF] text-[#F5F5F2]"
         >
-          <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 items-center gap-8 px-5 py-20 lg:grid-cols-[45fr_55fr] lg:py-0">
-            <div className="relative z-10 space-y-6">
-              <h2 className="m-0 text-[clamp(2.5rem,5.8vw,5rem)] leading-[0.98] font-bold tracking-[-0.04em]">
-                <span className="block">Siap membangun</span>
-                <span className="block text-[#F5F5F2]/50">web berikutnya?</span>
+          <div className="mx-auto grid w-full max-w-[1380px] flex-1 grid-cols-1 items-center gap-8 px-5 pt-20 pb-8 lg:grid-cols-[45fr_55fr] lg:py-0">
+            <div className="relative z-10">
+              <h2 className="m-0 mb-7 text-[clamp(2.5rem,5.8vw,5rem)] leading-[1.1] font-bold tracking-[-0.04em] sm:mb-10">
+                <span className="block text-[#F5F5F2]">Punya ide web?</span>
+                <span className="block text-[#F5F5F2]/70">Ayo wujudkan.</span>
               </h2>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="mb-8 flex flex-wrap items-center gap-3">
                 <a
-                  href="mailto:mutiaradewanda02@gmail.com"
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=mutiaradewanda02@gmail.com"
+                  target="_blank"
+                  rel="noreferrer"
                   className="flex min-h-[48px] items-center rounded-full bg-[#F5F5F2] px-7 text-sm font-bold text-[#07060A] no-underline transition-colors hover:bg-[#C6FF2E]"
                 >
-                  Mulai Sekarang
+                  Hubungi Saya
                 </a>
                 <a
                   href="#hero"
@@ -879,9 +1073,62 @@ export default function App() {
                   Kembali ke Atas
                 </a>
               </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href="https://github.com/mutiaradewanda"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F5F5F2]/25 bg-[#F5F5F2]/10 px-4 text-xs font-semibold text-[#F5F5F2] no-underline transition-colors hover:border-[#F5F5F2]/60 hover:bg-[#F5F5F2]/20"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.38 9.38 0 0 1 12 6.94c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+                  </svg>
+                  <span>GitHub</span>
+                </a>
+
+                <a
+                  href="https://www.instagram.com/llulavilla?igsh=ZXRqZmNlazBlZW4y"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F5F5F2]/25 bg-[#F5F5F2]/10 px-4 text-xs font-semibold text-[#F5F5F2] no-underline transition-colors hover:border-[#F5F5F2]/60 hover:bg-[#F5F5F2]/20"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                  <span>Instagram</span>
+                </a>
+
+                <a
+                  href="https://wa.me/6282336496706"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F5F5F2]/25 bg-[#F5F5F2]/10 px-4 text-xs font-semibold text-[#F5F5F2] no-underline transition-colors hover:border-[#F5F5F2]/60 hover:bg-[#F5F5F2]/20"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                  <span>WhatsApp</span>
+                </a>
+
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=mutiaradewanda02@gmail.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F5F5F2]/25 bg-[#F5F5F2]/10 px-4 text-xs font-semibold text-[#F5F5F2] no-underline transition-colors hover:border-[#F5F5F2]/60 hover:bg-[#F5F5F2]/20"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <span>Email</span>
+                </a>
+              </div>
             </div>
 
-            <div className="relative flex h-[420px] w-full items-center justify-center sm:h-[520px] lg:h-screen" aria-hidden="true">
+            <div className="relative flex h-[420px] w-full items-center justify-center sm:h-[520px] lg:h-[calc(100vh-4rem)]" aria-hidden="true">
               <Suspense fallback={null}>
                 <ChromeOrbit3D motionEnabled={motionEnabled} />
               </Suspense>
@@ -889,6 +1136,10 @@ export default function App() {
               <div className="pointer-events-none absolute bottom-[12%] left-1/2 h-10 w-64 -translate-x-1/2 rounded-[50%] bg-radial from-[#07060A]/45 via-[#07060A]/15 to-transparent blur-2xl" />
             </div>
           </div>
+
+          <footer className="relative z-10 pb-5 text-center text-xs text-[#F5F5F2]/65">
+            © 2026 Mutiara
+          </footer>
         </section>
       </main>
 
@@ -960,7 +1211,235 @@ export default function App() {
         </div>
       )}
 
-      {/* Collection Preview Modal */}
+      {/* Contact & Collaboration Modal */}
+      {contactModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#07060A]/85 p-4 backdrop-blur-md"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) runViewTransition(() => setContactModalOpen(false));
+          }}
+        >
+          <div
+            style={{ viewTransitionName: 'modal-panel' }}
+            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#F5F5F2]/15 bg-[#0E0D15] p-6 text-[#F5F5F2]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contact-modal-title"
+          >
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <p className="m-0 text-xs font-medium text-[#B9A6FF]">Hubungi Mutiara Dewanda</p>
+                <h3 id="contact-modal-title" className="m-0 text-2xl font-bold">
+                  Mulai Kolaborasi
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup form kontak"
+                onClick={() => runViewTransition(() => setContactModalOpen(false))}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#F5F5F2]/20 text-sm font-bold text-[#F5F5F2] hover:bg-[#F5F5F2]/10"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Direct Contact Channels */}
+            <div className="mb-5 grid grid-cols-1 gap-2 rounded-2xl border border-[#F5F5F2]/10 bg-[#F5F5F2]/5 p-3.5 text-xs sm:grid-cols-2">
+              <a
+                href="https://github.com/mutiaradewanda"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#F5F5F2]/90 no-underline hover:text-[#C6FF2E]"
+              >
+                <span className="block text-[10px] text-[#B9A6FF]">GitHub</span>
+                github.com/mutiaradewanda
+              </a>
+              <a
+                href="https://www.instagram.com/llulavilla?igsh=ZXRqZmNlazBlZW4y"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#F5F5F2]/90 no-underline hover:text-[#C6FF2E]"
+              >
+                <span className="block text-[10px] text-[#B9A6FF]">Instagram</span>
+                @llulavilla
+              </a>
+              <a
+                href="https://wa.me/6282336496706"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#F5F5F2]/90 no-underline hover:text-[#C6FF2E]"
+              >
+                <span className="block text-[10px] text-[#B9A6FF]">WhatsApp</span>
+                082336496706
+              </a>
+              <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=mutiaradewanda02@gmail.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#F5F5F2]/90 no-underline hover:text-[#C6FF2E]"
+              >
+                <span className="block text-[10px] text-[#B9A6FF]">Gmail</span>
+                mutiaradewanda02@gmail.com
+              </a>
+            </div>
+
+            {/* Inquiry Form */}
+            <form
+              className="space-y-3.5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSendContact('whatsapp');
+              }}
+              noValidate
+            >
+              <div>
+                <label htmlFor="inq-name" className="mb-1 block text-xs font-semibold">
+                  Nama Lengkap
+                </label>
+                <input
+                  id="inq-name"
+                  type="text"
+                  placeholder="Nama Anda"
+                  value={contactForm.name}
+                  onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                  className="min-h-[44px] w-full rounded-xl border border-[#F5F5F2]/15 bg-[#07060A] px-3.5 text-sm text-[#F5F5F2]"
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inq-company" className="mb-1 block text-xs font-semibold">
+                  Nama Perusahaan / Instansi (Opsional)
+                </label>
+                <input
+                  id="inq-company"
+                  type="text"
+                  placeholder="Perusahaan atau organisasi Anda"
+                  value={contactForm.company}
+                  onChange={(e) => setContactForm({ ...contactForm, company: e.target.value })}
+                  className="min-h-[44px] w-full rounded-xl border border-[#F5F5F2]/15 bg-[#07060A] px-3.5 text-sm text-[#F5F5F2]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inq-email" className="mb-1 block text-xs font-semibold">
+                  Email
+                </label>
+                <input
+                  id="inq-email"
+                  type="email"
+                  placeholder="email@contoh.com"
+                  value={contactForm.email}
+                  onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                  className="min-h-[44px] w-full rounded-xl border border-[#F5F5F2]/15 bg-[#07060A] px-3.5 text-sm text-[#F5F5F2]"
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inq-desc" className="mb-1 block text-xs font-semibold">
+                  Deskripsi Proyek / Kebutuhan
+                </label>
+                <textarea
+                  id="inq-desc"
+                  rows={3}
+                  placeholder="Ceritakan singkat proyek atau kebutuhan kolaborasi Anda..."
+                  value={contactForm.description}
+                  onChange={(e) =>
+                    setContactForm({ ...contactForm, description: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-[#F5F5F2]/15 bg-[#07060A] p-3.5 text-sm text-[#F5F5F2]"
+                  required
+                />
+              </div>
+
+              {contactStatus.message && (
+                <p
+                  role="status"
+                  className={`m-0 rounded-xl border px-3.5 py-2.5 text-xs ${
+                    contactStatus.type === 'error'
+                      ? 'border-red-400/60 text-red-300'
+                      : 'border-[#C6FF2E]/60 text-[#C6FF2E]'
+                  }`}
+                >
+                  {contactStatus.message}
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-3 pt-1">
+                <button
+                  type="submit"
+                  className="min-h-[44px] flex-1 rounded-full bg-[#C6FF2E] px-5 text-xs font-bold text-[#07060A] transition-opacity hover:opacity-90"
+                >
+                  Kirim via WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSendContact('email')}
+                  className="min-h-[44px] flex-1 rounded-full border border-[#F5F5F2]/25 bg-transparent px-5 text-xs font-semibold text-[#F5F5F2] transition-colors hover:bg-[#F5F5F2]/10"
+                >
+                  Kirim via Gmail
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Single Certificate Detail Modal */}
+      {selectedCertificate && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#07060A]/85 p-4 backdrop-blur-md"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) runViewTransition(() => setSelectedCertificate(null));
+          }}
+        >
+          <div
+            style={{ viewTransitionName: 'modal-panel' }}
+            className="w-fit max-w-[92vw] rounded-3xl border border-[#F5F5F2]/15 bg-[#0E0D15] p-5 text-[#F5F5F2] sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cert-detail-title"
+          >
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <p className="m-0 text-xs font-medium text-[#B9A6FF]">
+                  {selectedCertificate.issuer} • {selectedCertificate.year}
+                </p>
+                <h3 id="cert-detail-title" className="m-0 text-xl font-bold sm:text-2xl">
+                  {selectedCertificate.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup detail sertifikat"
+                onClick={() => runViewTransition(() => setSelectedCertificate(null))}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#F5F5F2]/20 text-sm font-bold text-[#F5F5F2] hover:bg-[#F5F5F2]/10"
+              >
+                ✕
+              </button>
+            </div>
+
+            {selectedCertificate.image && (
+              <div className="mb-4 overflow-hidden rounded-2xl border border-[#F5F5F2]/15">
+                <img
+                  src={selectedCertificate.image}
+                  alt={`Sertifikat ${selectedCertificate.name}`}
+                  className="block h-auto w-auto max-h-[60vh] max-w-full"
+                />
+              </div>
+            )}
+
+            <p className="m-0 max-w-2xl text-sm leading-relaxed text-[#F5F5F2]/85">
+              {selectedCertificate.description}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* All Certificates Detail Modal (triggered by "Lihat Detail") */}
       {activeCollectionModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#07060A]/80 p-4 backdrop-blur-md"
@@ -971,36 +1450,58 @@ export default function App() {
         >
           <div
             style={{ viewTransitionName: 'modal-panel' }}
-            className="w-full max-w-lg rounded-3xl border border-[#F5F5F2]/15 bg-[#0E0D15] p-6 text-[#F5F5F2]"
+            className="max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[#F5F5F2]/15 bg-[#0E0D15] p-6 text-[#F5F5F2]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="collection-modal-title"
           >
             <div className="mb-4 flex items-center justify-between">
               <h3 id="collection-modal-title" className="m-0 text-xl font-bold">
-                Koleksi Template portofolio
+                Daftar Sertifikat &amp; Pencapaian
               </h3>
               <button
                 type="button"
+                aria-label="Tutup daftar sertifikat"
                 onClick={() => runViewTransition(() => setActiveCollectionModal(false))}
-                className="min-h-[44px] rounded-full border border-[#F5F5F2]/20 px-4 text-xs font-semibold text-[#F5F5F2]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#F5F5F2]/20 text-sm font-bold text-[#F5F5F2] hover:bg-[#F5F5F2]/10"
               >
-                Tutup
+                ✕
               </button>
             </div>
-            <p className="mb-4 text-sm text-[#F5F5F2]/75">
-              Enam konsep tata letak interaktif siap pakai dengan dukungan animasi scroll 3D.
+            <p className="mb-5 text-sm text-[#F5F5F2]/75">
+              Pilih salah satu sertifikat di bawah ini untuk melihat gambar penuh dan detail
+              nomor sertifikatnya.
             </p>
-            <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 text-xs">
-              {PRISM_TEMPLATES.map((t) => (
-                <li
-                  key={t.id}
-                  className="rounded-xl border border-[#F5F5F2]/10 bg-[#F5F5F2]/5 px-3 py-2.5 font-medium"
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {PRISM_CERTIFICATES.filter((c) => c.layout === 'certificate').map((cert) => (
+                <button
+                  key={cert.id}
+                  type="button"
+                  onClick={() => {
+                    runViewTransition(() => {
+                      setActiveCollectionModal(false);
+                      setSelectedCertificate(cert);
+                    });
+                  }}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#F5F5F2]/15 bg-[#F5F5F2]/5 p-3 text-left transition-colors hover:border-[#B9A6FF]"
                 >
-                  {t.tag}: {t.name}
-                </li>
+                  <div className="mb-3 h-40 w-full overflow-hidden rounded-xl bg-[#07060A]">
+                    <img
+                      src={cert.image}
+                      alt={`Sertifikat ${cert.name}`}
+                      className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <span className="text-[11px] font-medium text-[#B9A6FF]">
+                    {cert.issuer} • {cert.year}
+                  </span>
+                  <span className="mt-0.5 text-sm font-bold text-[#F5F5F2]">{cert.name}</span>
+                  <span className="mt-2 text-[11px] font-semibold text-[#C6FF2E]">
+                    Lihat Detail
+                  </span>
+                </button>
               ))}
-            </ul>
+            </div>
           </div>
         </div>
       )}

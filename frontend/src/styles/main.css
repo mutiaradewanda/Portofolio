@@ -134,6 +134,43 @@ button:disabled {
   animation: orbitSatellite 2.4s linear infinite;
 }
 
+/* Certificate Coverflow Card Sizing */
+.cert-card {
+  width: fit-content;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cert-frame {
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+.cert-frame img {
+  display: block;
+  height: 38vh;
+  width: auto;
+  max-width: 80vw;
+  object-fit: contain;
+}
+
+.cert-frame-alt {
+  height: calc(38vh + 16px);
+  aspect-ratio: 1080 / 750;
+  max-width: 80vw;
+  padding: 8px;
+  border-radius: 16px;
+}
+
+.cert-title,
+.cert-org {
+  width: 0;
+  min-width: 100%;
+}
+
 @keyframes pulseOrb {
   0%,
   100% {
